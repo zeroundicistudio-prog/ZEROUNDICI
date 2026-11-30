@@ -1,0 +1,221 @@
+<title>Tech Pack Boxy Tee</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: scheda tecnica da fabbrica — colonna unica, blocchi numerati come le sezioni di un tech pack reale */
+:root{
+  --paper:#ECEEEE; --sheet:#F8F9F9; --ink:#1C2224; --muted:#5E686B; --line:#C9CFD0;
+  --accent:#D9623B; --accent-soft:#F6DCD1;
+  --display:"Archivo",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#121617; --sheet:#1A2022; --ink:#E6EAEA; --muted:#97A2A5; --line:#2F383A;
+  --accent:#F0825C; --accent-soft:#3A2219; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#121617; --sheet:#1A2022; --ink:#E6EAEA; --muted:#97A2A5; --line:#2F383A;
+  --accent:#F0825C; --accent-soft:#3A2219; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px}
+.wrap{max-width:980px;margin:0 auto;display:grid;gap:28px}
+header{display:grid;gap:10px;border-bottom:2px solid var(--ink);padding-bottom:18px}
+.meta{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 18px}
+h1{font-family:var(--display);font-stretch:80%;font-weight:900;font-size:clamp(40px,8vw,76px);line-height:.92;margin:0;letter-spacing:-.01em;text-transform:uppercase;text-wrap:balance}
+h1 em{font-style:normal;color:var(--accent)}
+.lede{max-width:62ch;margin:0;color:var(--muted)}
+section{background:var(--sheet);border:1px solid var(--line);display:grid;gap:16px;padding:22px}
+.sh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.sh b{font-family:var(--mono);font-size:12px;color:var(--accent);letter-spacing:.08em}
+h2{font-family:var(--display);font-stretch:85%;font-weight:800;font-size:24px;margin:0;text-transform:uppercase;text-wrap:balance}
+.note{font-size:13px;color:var(--muted);margin:0;max-width:70ch}
+.pom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;align-items:start}
+@media (max-width:720px){.pom{grid-template-columns:1fr}}
+svg.tee{width:100%;max-width:420px;height:auto;display:block;margin:0 auto}
+.tee .body{fill:var(--paper);stroke:var(--ink);stroke-width:2}
+.tee .dim{stroke:var(--accent);stroke-width:1.6;fill:none}
+.tee .pin{fill:var(--accent)} .tee .pin-t{fill:var(--sheet);font:600 13px var(--mono)}
+ol.points{list-style:none;margin:0;padding:0;display:grid;gap:0}
+ol.points li{display:grid;grid-template-columns:28px minmax(0,1fr) 92px;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+ol.points li:last-child{border-bottom:1px solid var(--line)}
+.n{width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--sheet);font:600 12px/24px var(--mono);text-align:center}
+.pt b{display:block;font-weight:600}.pt span{font-size:12.5px;color:var(--muted)}
+label.inp{display:flex;align-items:center;border:1px solid var(--line);background:var(--paper)}
+label.inp input{width:100%;min-width:0;border:0;background:transparent;color:var(--ink);font:500 15px var(--mono);padding:7px 4px 7px 8px;text-align:right}
+label.inp small{font:12px var(--mono);color:var(--muted);padding-right:8px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end}
+.field{display:grid;gap:4px;font-size:12px;font-family:var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+select,.field input{font:500 14px var(--mono);color:var(--ink);background:var(--paper);border:1px solid var(--line);padding:7px 8px}
+.field input{width:84px;text-align:right}
+button{font:600 13px var(--mono);letter-spacing:.05em;text-transform:uppercase;cursor:pointer;border:1.5px solid var(--ink);background:var(--ink);color:var(--sheet);padding:9px 14px}
+button.ghost{background:transparent;color:var(--ink)}
+button:hover{background:var(--accent);border-color:var(--accent);color:var(--sheet)}
+.tbl{overflow-x:auto;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:14px}
+th,td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:12px;letter-spacing:.06em;color:var(--muted);font-weight:500;background:var(--paper)}
+td.base,th.base{background:var(--accent-soft);font-weight:600}
+td.step{color:var(--muted);font-size:12.5px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+@media (max-width:720px){.grid2{grid-template-columns:1fr}}
+dl{margin:0;display:grid}
+dl div{display:grid;grid-template-columns:140px minmax(0,1fr);gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+dt{font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding-top:2px}
+dd{margin:0}
+.warn{border-left:3px solid var(--accent);padding:10px 14px;background:var(--accent-soft);font-size:14px;margin:0}
+textarea{width:100%;min-height:220px;font:13px/1.5 var(--mono);color:var(--ink);background:var(--paper);border:1px solid var(--line);padding:12px;resize:vertical}
+.toast{font:12px var(--mono);color:var(--accent);min-height:1em}
+.src{font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 18px}
+.src a{color:var(--ink)}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="meta"><span>Zerounidici · Tech Pack</span><span>Art. TEE-01</span><span>Boxy tee · girocollo</span><span>Rev. 01 · 30.11.2026</span></div>
+  <h1>Boxy tee.<br><em>Campione giusto</em> al primo colpo.</h1>
+  <p class="lede">Misura 6 punti sulla tua maglietta preferita stesa in piano, scegli la gradazione e invia alla fabbrica la scheda già pronta. Le misure precaricate sono un esempio preso dai due reel di riferimento: sostituiscile con le tue.</p>
+</header>
+
+<section aria-labelledby="s1">
+  <div class="sh"><b>01</b><h2 id="s1">Punti di misura</h2></div>
+  <p class="note">Maglietta stesa in piano, senza tirare il tessuto. Misure a metà (½) dove indicato. Il campione base è la taglia selezionata nella sezione 02.</p>
+  <div class="pom">
+    <svg class="tee" viewBox="0 0 400 360" role="img" aria-label="Disegno tecnico della t-shirt con i 6 punti di misura">
+      <path class="body" d="M150 40 Q200 70 250 40 L300 52 L372 104 L346 168 L300 150 L300 330 L100 330 L100 150 L54 168 L28 104 L100 52 Z"/>
+      <path class="body" d="M150 40 Q200 70 250 40 Q200 84 150 40 Z" style="fill:var(--line)"/>
+      <!-- 1 chest --><line class="dim" x1="100" y1="168" x2="300" y2="168"/>
+      <!-- 2 length --><line class="dim" x1="150" y1="44" x2="150" y2="330" stroke-dasharray="4 4"/>
+      <!-- 3 shoulder --><line class="dim" x1="100" y1="58" x2="300" y2="58"/>
+      <!-- 4 sleeve --><line class="dim" x1="300" y1="58" x2="360" y2="104"/>
+      <!-- 5 opening --><line class="dim" x1="372" y1="110" x2="346" y2="168"/>
+      <!-- 6 neck --><line class="dim" x1="150" y1="34" x2="250" y2="34"/>
+      <g><circle class="pin" cx="200" cy="168" r="12"/><text class="pin-t" x="200" y="173" text-anchor="middle">1</text></g>
+      <g><circle class="pin" cx="150" cy="250" r="12"/><text class="pin-t" x="150" y="255" text-anchor="middle">2</text></g>
+      <g><circle class="pin" cx="200" cy="96" r="12"/><text class="pin-t" x="200" y="101" text-anchor="middle">3</text></g>
+      <line class="dim" x1="200" y1="84" x2="200" y2="58"/>
+      <g><circle class="pin" cx="318" cy="62" r="12"/><text class="pin-t" x="318" y="67" text-anchor="middle">4</text></g>
+      <g><circle class="pin" cx="376" cy="148" r="12"/><text class="pin-t" x="376" y="153" text-anchor="middle">5</text></g>
+      <g><circle class="pin" cx="200" cy="18" r="12"/><text class="pin-t" x="200" y="23" text-anchor="middle">6</text></g>
+    </svg>
+    <ol class="points" id="points"></ol>
+  </div>
+</section>
+
+<section aria-labelledby="s2">
+  <div class="sh"><b>02</b><h2 id="s2">Size chart e gradazione</h2></div>
+  <div class="controls">
+    <label class="field" for="preset">Partenza
+      <select id="preset">
+        <option value="boxy">Boxy · base M (reel “size chart”)</option>
+        <option value="six">Relaxed · base L (reel “6 punti”)</option>
+      </select></label>
+    <label class="field" for="base">Taglia campione
+      <select id="base"></select></label>
+    <button class="ghost" id="reset" type="button">Ripristina esempio</button>
+  </div>
+  <div class="tbl"><table id="chart"></table></div>
+  <p class="warn"><b>Non scrivere solo “boxy fit”.</b> Con il salto standard di +3 cm in lunghezza, XL e 2XL diventano lunghe e perdono la forma squadrata. Per una boxy tieni la lunghezza a +1,5 cm per taglia mentre il petto sale di +3 cm.</p>
+  <p class="note">Gli step di petto, lunghezza e manica vengono dal reel “size chart”. Spalla, apertura manica e collo sono valori suggeriti: verificali con il modellista.</p>
+</section>
+
+<section aria-labelledby="s3">
+  <div class="sh"><b>03</b><h2 id="s3">Materiali e costruzione</h2></div>
+  <div class="grid2">
+    <dl>
+      <div><dt>Tessuto</dt><dd>100% cotone jersey pettinato, heavyweight <b>240–280 g/m²</b>. Mano compatta e asciutta, tiene la forma squadrata.</dd></div>
+      <div><dt>Costina collo</dt><dd>Rib 1×1 cotone/elastan 95/5, 300–350 g/m², altezza finita 2,5 cm.</dd></div>
+      <div><dt>Lavaggio</dt><dd>Opzionale: mineral / vintage wash per effetto sbiadito. Pre-lavare per controllare il ritiro (tolleranza ≤ 3%).</dd></div>
+      <div><dt>Colore</dt><dd>Da definire con cartella Pantone TCX. Rif. reel: faded charcoal 19-3908 TCX.</dd></div>
+    </dl>
+    <dl>
+      <div><dt>Spalla</dt><dd>Drop shoulder. Fettuccia di rinforzo spalla a spalla.</dd></div>
+      <div><dt>Cuciture</dt><dd>Overlock 4 fili su spalle, fianchi e giromanica. Ribattitura doppio ago sul collo.</dd></div>
+      <div><dt>Orli</dt><dd>Fondo e manica: coverstitch doppio ago, orlo 2–2,5 cm, distanza aghi 0,6 cm.</dd></div>
+      <div><dt>Etichetta</dt><dd>Main label cucita al centro dietro collo; etichetta composizione/lavaggio sul fianco sinistro, 8 cm dall’orlo.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section aria-labelledby="s4">
+  <div class="sh"><b>04</b><h2 id="s4">Testo per la fabbrica</h2></div>
+  <p class="note">Si aggiorna con le misure qui sopra. Copialo nella mail o nel messaggio al fornitore.</p>
+  <textarea id="out" readonly aria-label="Specifica da inviare alla fabbrica"></textarea>
+  <div class="controls"><button id="copy" type="button">Copia specifica</button><span class="toast" id="toast" role="status"></span></div>
+</section>
+
+<div class="src"><span>Riferimenti:</span>
+  <a href="https://www.instagram.com/reel/De9O7fHyPCV/" target="_blank" rel="noopener">Reel 1 · 6 punti di misura</a>
+  <a href="https://www.instagram.com/reel/DemkbbNBKdh/" target="_blank" rel="noopener">Reel 2 · size chart boxy</a>
+</div>
+</div>
+
+<script>
+const SIZES=["XS","S","M","L","XL","2XL","3XL"];
+const POM=[
+  {k:"chest",n:"Petto ½",d:"Da cucitura a cucitura, 2,5 cm sotto il giromanica"},
+  {k:"length",n:"Lunghezza corpo",d:"Da HPS (punto alto spalla) all’orlo"},
+  {k:"shoulder",n:"Spalle",d:"Da cucitura spalla a cucitura spalla"},
+  {k:"sleeve",n:"Lunghezza manica",d:"Da cucitura spalla all’orlo manica"},
+  {k:"opening",n:"Apertura manica ½",d:"Larghezza in piano dell’orlo manica"},
+  {k:"neck",n:"Larghezza scollo",d:"Da cucitura a cucitura interna del collo"}
+];
+const PRESETS={
+  boxy:{base:"M",sizes:["S","M","L","XL","2XL"],
+    v:{chest:62,length:65,shoulder:56,sleeve:22,opening:21,neck:19},
+    s:{chest:3,length:1.5,shoulder:2,sleeve:.5,opening:1,neck:.5}},
+  six:{base:"L",sizes:["S","M","L","XL","2XL"],
+    v:{chest:58,length:71,shoulder:54,sleeve:19,opening:21,neck:16},
+    s:{chest:3,length:1.5,shoulder:2,sleeve:.5,opening:1,neck:.5}}
+};
+let st;
+const $=id=>document.getElementById(id);
+const fmt=x=>(Math.round(x*10)/10).toLocaleString("it-IT",{minimumFractionDigits:x%1?1:0,maximumFractionDigits:1});
+function load(p){st=JSON.parse(JSON.stringify(PRESETS[p]));st.preset=p;render(true)}
+function render(rebuild){
+  if(rebuild){
+    $("points").innerHTML=POM.map((p,i)=>`<li><span class="n">${i+1}</span><span class="pt"><b>${p.n}</b><span>${p.d}</span></span>
+      <label class="inp"><input id="v-${p.k}" type="number" step="0.5" inputmode="decimal" value="${st.v[p.k]}" aria-label="${p.n} in cm"><small>cm</small></label></li>`).join("");
+    POM.forEach(p=>$("v-"+p.k).addEventListener("input",e=>{const x=parseFloat(e.target.value);if(!isNaN(x)){st.v[p.k]=x;table();text()}}));
+    $("base").innerHTML=st.sizes.map(s=>`<option${s===st.base?" selected":""}>${s}</option>`).join("");
+    $("preset").value=st.preset;
+  }
+  table();text();
+}
+function val(k,size){return st.v[k]+(st.sizes.indexOf(size)-st.sizes.indexOf(st.base))*st.s[k]}
+function table(){
+  const h=`<thead><tr><th>POM · cm</th>${st.sizes.map(s=>`<th class="${s===st.base?"base":""}">${s}</th>`).join("")}<th>Step</th></tr></thead>`;
+  const b=POM.map((p,i)=>`<tr><td>${i+1} · ${p.n}</td>${st.sizes.map(s=>`<td class="${s===st.base?"base":""}">${fmt(val(p.k,s))}</td>`).join("")}
+    <td class="step"><label class="inp" style="width:84px;margin-left:auto"><input id="s-${p.k}" type="number" step="0.5" value="${st.s[p.k]}" aria-label="Step ${p.n}"><small>±</small></label></td></tr>`).join("");
+  $("chart").innerHTML=h+"<tbody>"+b+"</tbody>";
+  POM.forEach(p=>$("s-"+p.k).addEventListener("change",e=>{const x=parseFloat(e.target.value);if(!isNaN(x)){st.s[p.k]=x;table();text()}}));
+}
+function text(){
+  const L=[];
+  L.push("TECH PACK — TEE-01 BOXY TEE (girocollo, drop shoulder)");
+  L.push("Misure in cm, capo steso in piano. Taglia campione: "+st.base+". Tolleranza ±1 cm (petto/lunghezza), ±0,5 cm (altri punti).");
+  L.push("");
+  L.push(["POM".padEnd(22),...st.sizes.map(s=>s.padStart(6))].join(""));
+  POM.forEach((p,i)=>L.push([(i+1+". "+p.n).padEnd(22),...st.sizes.map(s=>fmt(val(p.k,s)).padStart(6))].join("")));
+  L.push("");
+  L.push("Gradazione per taglia: "+POM.map(p=>p.n+" "+(st.s[p.k]>=0?"+":"")+fmt(st.s[p.k])).join(", ")+".");
+  L.push("NB: lunghezza volutamente gradata meno del petto per mantenere il fit boxy anche su XL/2XL.");
+  L.push("");
+  L.push("Tessuto: 100% cotone jersey pettinato 240–280 g/m². Costina collo rib 1x1 95/5 cotone/elastan, h 2,5 cm.");
+  L.push("Costruzione: drop shoulder, fettuccia spalla a spalla, overlock 4 fili, ribattitura doppio ago collo, orli coverstitch doppio ago 2–2,5 cm.");
+  L.push("Etichette: main label centro dietro collo; composizione/lavaggio fianco sx 8 cm dall'orlo.");
+  L.push("Punti di misura: "+POM.map((p,i)=>(i+1)+") "+p.n+" — "+p.d).join("; ")+".");
+  $("out").value=L.join("\n");
+}
+$("preset").addEventListener("change",e=>load(e.target.value));
+$("reset").addEventListener("click",()=>load(st.preset));
+$("base").addEventListener("change",e=>{
+  const nb=e.target.value,d=st.sizes.indexOf(nb)-st.sizes.indexOf(st.base);
+  POM.forEach(p=>st.v[p.k]=Math.round((st.v[p.k]+d*st.s[p.k])*10)/10);st.base=nb;render(true)});
+$("copy").addEventListener("click",()=>{
+  const t=$("out").value;
+  navigator.clipboard.writeText(t).then(()=>{$("toast").textContent="Copiata negli appunti."},
+    ()=>{$("out").select();$("toast").textContent="Testo selezionato: premi Ctrl/Cmd+C."});
+});
+load("boxy");
+</script>
