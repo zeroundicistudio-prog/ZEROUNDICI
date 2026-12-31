@@ -64,7 +64,6 @@ uniform vec3 uCieloT[2];         // diffusa dall'alto
 uniform vec3 uSuoloT[2];         // diffusa dal basso
 uniform vec3 uBordoT[2];         // taglio da dietro
 uniform vec2 uPelleT;            // quanto della luce dura arriva alla pelle
-uniform vec2 uContornoT;         // quanto l'argilla si scurisce verso il contorno: stacca il viso dai fondi bianchi
 uniform mat4 uOmbraM;
 uniform sampler2DShadow uOmbra;
 uniform vec4 uOmbraP;            // 1/lato, raggio penombra (uv), scostamento, intensità
@@ -98,11 +97,11 @@ float orlo() { // linea sottile lungo il fronte
   float d = distanzaOnda(); return smoothstep(.030, .0, abs(d - .004));
 }
 
-vec3 uChiave, uCieloA, uCieloB, uBordo; float uPelleL, uContorno;
+vec3 uChiave, uCieloA, uCieloB, uBordo; float uPelleL;
 float accendi() {
   float w = onda();
   uChiave = mix(uChiaveT[0], uChiaveT[1], w); uCieloA = mix(uCieloT[0], uCieloT[1], w); uCieloB = mix(uSuoloT[0], uSuoloT[1], w);
-  uBordo = mix(uBordoT[0], uBordoT[1], w); uPelleL = mix(uPelleT.x, uPelleT.y, w); uContorno = mix(uContornoT.x, uContornoT.y, w);
+  uBordo = mix(uBordoT[0], uBordoT[1], w); uPelleL = mix(uPelleT.x, uPelleT.y, w);
   return w;
 }
 
@@ -127,7 +126,6 @@ float lucido(vec3 n, vec3 v, vec3 l, float ruv, float f0) {
 }
 float taglio(vec3 n, vec3 v) { float f = pow(1. - max(dot(n, v), 0.), 3.); return f * (smoothstep(.1, .9, dot(n, vec3(.86, .22, -.46))) + .55 * smoothstep(.25, .95, dot(n, vec3(-.80, .30, -.52)))); }
 vec3 cielo(vec3 n) { return mix(uCieloB, uCieloA, n.y * .5 + .5); }
-vec3 neutro(vec3 c, float q) { return mix(c, vec3(dot(c, vec3(.3, .5, .2))), q); } // quanto una materia ignora il colore della stanza: il bianco resta bianco davanti al rosso
 vec3 stampa(vec3 c) { // da lineare a schermo, con spalla morbida sulle alte luci e grana minima
   c = max(c, 0.); vec3 h = max(c - .78, 0.); c = min(c, .78) + h / (1. + h * 2.6);
   c = mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(.0031308, c));
