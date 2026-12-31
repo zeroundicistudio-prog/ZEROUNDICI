@@ -3,160 +3,86 @@
 <head>
 <meta charset="utf-8">
 <title>ZEROUNDICI · Dal corpo al capo</title>
-<meta name="claude:search" content="Camerino 3D di ZEROUNDICI, manifattura contemporanea a Roma. Una figura digitale segue il cursore, i pannelli del cartamodello le si cuciono addosso scorrendo la pagina. Si combinano sette capi in cinque toni, si cambiano le misure del corpo e si ottiene una scheda del look da portare in laboratorio.">
-<meta name="description" content="Componi il look, adattalo alle tue misure, guarda i pannelli cucirsi addosso. ZEROUNDICI, manifattura contemporanea a Roma.">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#D9DAD8">
+<meta name="description" content="ZEROUNDICI, manifattura contemporanea a Roma. Su misura. Su appuntamento.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#D3161E">
 <meta property="og:type" content="website">
 <meta property="og:title" content="ZEROUNDICI · Dal corpo al capo">
-<meta property="og:description" content="Componi il look, adattalo alle tue misure, guarda i pannelli cucirsi addosso.">
 <meta property="og:image" content="img/condividi.jpg">
 <link rel="icon" href="img/icona.svg" type="image/svg+xml">
-<link rel="preload" href="font/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="font/red-hat-display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/stile.css">
 <script>if (document.createElement('canvas').getContext('webgl2')) document.documentElement.classList.remove('senza-3d');</script>
-<noscript><style>#look, [href="#look"], .metro, .capi-scheda, .righe, #copia, .senza-3d .avviso { display: none !important; }</style></noscript>
+<noscript><style>#configura, [href='#configura'] { display: none !important; }</style></noscript>
 </head>
-<body data-tono="bianco" data-capitolo="corpo">
-<a class="salta" href="#look">Vai al configuratore</a>
-
-<div class="palco">
-  <canvas id="tela" role="img" aria-label="Figura digitale a grandezza naturale davanti a una parete con il simbolo 011 in rilievo. Indossa il look scelto e segue il cursore con lo sguardo."></canvas>
-</div>
+<body data-tono="nero" data-capitolo="apertura" data-scheda="sopra">
+<!-- il marchio, disegnato una volta sola: simbolo, scritta, manifattura -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="simbolo" viewBox="0 0 1000 480.92"><path d="M0 0H249.9A248.35 248.35 0 0 0 249.9 480.92H0ZM374.1 0H631.2V480.92H374.1A248.35 248.35 0 0 0 374.1 0ZM155.1 240.46a156.9 156.9 0 1 0 313.8 0a156.9 156.9 0 1 0 -313.8 0ZM722.7 0H816.2V480.92H722.7ZM907.8 0H1000V480.92H907.8Z"/></symbol>
+  <symbol id="scritta" viewBox="0 0 1390.5 156.9"><path fill-rule="evenodd" d="M10.2 4.5H145.5L58.7 124H138.2V151.8H0L86.6 32.3H10.2ZM162.9 151.8V4.5H274.2V32.3H194.8V64.8H265V92.8H194.8V124H274.2V151.8ZM303.8 151.8V4.5H370.8C399.8 4.5 422.4 24.2 422.4 55.2C422.4 77.9 410.3 94.6 392.4 101.8L430.8 151.8H392L356.9 105.9H335.8V151.8ZM335.8 32.5V78H370.2C383.6 78 390.6 67.1 390.6 55.2C390.6 43.3 383.6 32.5 370.2 32.5ZM442.7 78.1a79.4 76.5 0 1 0 158.8 0a79.4 76.5 0 1 0 -158.8 0ZM474.9 78.1a47.2 47.2 0 1 0 94.4 0a47.2 47.2 0 1 0 -94.4 0ZM500.9 78.1a21.2 21.2 0 1 0 42.4 0a21.2 21.2 0 1 0 -42.4 0ZM627.3 4.5H659.2V91.7C659.2 121.5 683.2 126.8 693.1 126.8C703.1 126.8 727.1 121.5 727.1 91.7V4.5H759V92.5C759 128.7 734.3 154.3 693.1 154.3C652 154.3 627.3 128.7 627.3 92.5ZM792.2 151.8V0L893.6 88.9V4.5H925.5V156.9L824.1 68V151.8ZM958.9 4.5H1020.3C1064.8 4.5 1096.3 32.9 1096.3 78.2C1096.3 123.4 1064.8 151.8 1020.3 151.8H958.9ZM990.8 32.3V124H1019.1C1048.4 124 1063.9 108.8 1063.9 78.2C1063.9 47.5 1048.4 32.3 1019.1 32.3ZM1124.6 4.5H1156.5V151.8H1124.6ZM1333.1 42.6A79.1 76.2 0 1 0 1333.1 113.7L1303.2 102.1A46.6 47 0 1 1 1303.2 54.2ZM1358.6 4.5H1390.5V151.8H1358.6Z"/></symbol>
+  <symbol id="manifattura" viewBox="0 0 1369.5 95.6"><path fill-rule="evenodd" d="M0 92.3V0L46.1 53.6L92.1 0V92.3H72.4V50.5L46.1 81.1L19.8 50.5V92.3ZM195.6 0L245.1 92.3H223.6L195.6 40.2L167.7 92.3H146.2ZM297.9 92.3V0L358.5 53.6V3.3H378.3V95.6L317.7 42V92.3ZM442.7 92.3V3.3H462.4V92.3ZM526.1 92.3V3.3H592.3V20.1H545.9V39.7H587.2V56.5H545.9V92.3ZM676.4 0L725.8 92.3H704.3L676.4 40.2L648.5 92.3H626.9ZM765.2 3.3H833.9V20.1H809.4V92.3H789.7V20.1H765.2ZM884.5 3.3H953.3V20.1H928.8V92.3H909V20.1H884.5ZM1008.4 3.3H1028.2V56.1A19.6 19.6 0 0 0 1067.4 56.1V3.3H1087.2V56.1A39.4 39.4 0 0 1 1008.4 56.1ZM1149.1 92.3V3.3H1190.4A30.6 30.6 0 0 1 1203.4 61.6L1226.4 92.3H1201.9L1181.1 64.5H1168.9V92.3ZM1168.9 20.1V47.7H1190.4A13.8 13.8 0 0 0 1190.4 20.1ZM1320 0L1369.5 92.3H1347.9L1320 40.2L1292.1 92.3H1270.5Z"/></symbol>
+  <symbol id="whatsapp" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></symbol>
+</svg>
 
 <header class="testata">
-  <a class="marchio" href="#corpo" aria-label="ZEROUNDICI, torna all'inizio"><svg viewBox="0 -1.75 904.89 102.03" aria-hidden="true"><path fill-rule="evenodd" d="M6.37 1.35H94.3L37.8 79.1H89.7V97.11H0L55.93 19.45H6.37ZM105.53 1.35H178.24V19.45H126.36V40.47H172.15V58.7H126.36V79.1H178.24V97.11H105.53ZM197.32 97.11V1.35H240.97A33.55 33.55 0 0 1 255.4 65.2L279.9 97.11H254.84L232.11 67.4H218.05V97.11ZM218.05 19.45V49.6H240.6A15.08 15.08 0 0 0 240.6 19.45ZM288.85 49.27a50.72 50.72 0 1 0 101.44 0a50.72 50.72 0 1 0 -101.44 0ZM308.75 49.27a30.82 30.82 0 1 1 61.64 0a30.82 30.82 0 1 1 -61.64 0ZM325.6 49.27a13.97 13.97 0 1 0 27.94 0a13.97 13.97 0 1 0 -27.94 0ZM408.05 1.35H428.88V58.2A22.03 22.6 0 0 0 472.93 58.2V1.35H493.76V55.2A42.86 44.4 0 0 1 408.05 55.2ZM515.47 97.11V-1.75L581.33 56.58V1.35H602.16V100.28L536.08 42V97.11ZM623.75 1.35H665.5A47.88 47.88 0 0 1 665.5 97.11H623.75ZM644.58 19.45V79.1H662.4A29.6 29.83 0 0 0 662.4 19.45ZM731.71 1.35H752.55V97.11H731.71ZM866 26.27L847.3 33.7A30.72 30.72 0 1 0 847.3 64.8L866 72.27A50.72 50.72 0 1 1 866 26.27ZM884.06 1.35H904.89V97.11H884.06Z"/></svg></a>
-  <nav class="indice" aria-label="Sezioni">
-    <a href="#look">Look</a>
-    <a href="#su-misura">Su misura</a>
-    <a href="#manifattura">Manifattura</a>
-    <a href="#prenota">Prenota</a>
+  <a class="marchio" href="#apertura" aria-label="ZEROUNDICI"><svg viewBox="0 0 1390.5 156.9" aria-hidden="true"><use href="#scritta"/></svg></a>
+  <nav class="indice" aria-label="Pagina">
+    <a href="#configura">Configura</a>
+    <a href="#configura" data-apre="misure">Misure</a>
+    <a href="#negozio">Negozio</a>
+    <a class="bottone" data-chat href="#negozio" aria-label="WhatsApp"><svg class="glifo" aria-hidden="true"><use href="#whatsapp"/></svg><span>WhatsApp</span></a>
   </nav>
-  <p class="fase">Phase 01 · Beta</p>
 </header>
 
 <main>
-  <section id="corpo" class="capitolo" aria-labelledby="t-corpo">
+  <!-- la scena 3D; simbolo e figura disegnati servono solo dove il 3D non c'è -->
+  <div class="palco"><canvas id="tela" role="img" aria-label="Figura con il look scelto davanti al simbolo 011"></canvas><svg class="parete" viewBox="0 0 1000 480.92" aria-hidden="true"><use href="#simbolo"/></svg><i class="figura"></i><div class="carico" id="carico" role="progressbar" aria-label="Caricamento della figura" hidden></div></div>
+
+  <section id="apertura" class="capitolo" aria-labelledby="t-apertura">
     <div class="scena">
-      <div class="testo largo">
-        <p class="occhiello">Manifattura Contemporanea · Roma</p>
-        <h1 id="t-corpo">Dal corpo<br>al capo.</h1>
-        <p class="attacco">Un capo ZEROUNDICI nasce in 3D, sul corpo di chi lo indossa. Il tessuto arriva dopo, in laboratorio.</p>
-        <p class="azioni"><a class="bottone" href="#sopra">Cuci il look</a> <a class="filo" href="#look">Vai al configuratore</a></p>
-        <p class="carico" id="carico" role="status" hidden></p>
-        <p class="nota avviso">Questo browser non mostra la figura in 3D. Capi, toni e misure si scelgono lo stesso.</p>
-        <noscript><p class="nota">Senza JavaScript il configuratore non parte. Scrivici su WhatsApp al 392 858 2016.</p></noscript>
-      </div>
+      <h1 id="t-apertura" class="battuta">Dal corpo<br>al capo.</h1>
+      <p class="battuta"><a class="bottone grande" href="#configura">Configura</a></p>
     </div>
   </section>
 
-  <section id="sopra" class="capitolo" aria-labelledby="t-sopra">
+  <section id="cartamodello" class="capitolo" aria-labelledby="t-cartamodello">
+    <div class="scena"><h2 id="t-cartamodello" class="battuta"><span data-dato="sopra-tipo">Felpa con zip</span> <small data-dato="sopra-nome">F.01.4</small></h2></div>
+  </section>
+
+  <section id="configura" class="capitolo" aria-label="Configura">
     <div class="scena">
-      <div class="testo">
-        <p class="occhiello" data-dato="sopra-nome">F.05.1 · Giacca tecnica</p>
-        <h2 id="t-sopra" data-dato="sopra-pannelli">Undici pannelli.</h2>
-        <p>Prima le linee, poi il taglio, poi l'ago. Il filo rosso è l'imbastitura: chiude il capo direttamente sul corpo.</p>
-      </div>
-      <dl class="conti">
-        <div><dt>Cuciture</dt><dd data-dato="sopra-cuciture">31</dd></div>
-        <div><dt>Metri cuciti</dt><dd data-dato="sopra-metri">0,0</dd></div>
-      </dl>
-    </div>
-  </section>
-
-  <section id="sotto" class="capitolo" aria-labelledby="t-sotto">
-    <div class="scena">
-      <div class="testo">
-        <p class="occhiello" data-dato="sotto-nome">P.05.1 · Pantalone dritto</p>
-        <h2 id="t-sotto" data-dato="sotto-pannelli">Cinque pannelli.</h2>
-        <p>Stessa regola: si disegna, si taglia, si cuce. Poi le scarpe, e la figura è completa.</p>
-      </div>
-      <dl class="conti">
-        <div><dt>Cuciture</dt><dd data-dato="sotto-cuciture">11</dd></div>
-        <div><dt>Metri cuciti</dt><dd data-dato="sotto-metri">0,0</dd></div>
-      </dl>
-    </div>
-  </section>
-
-  <section id="look" class="capitolo" aria-labelledby="t-look">
-    <div class="scena componi">
-      <div class="lato capi">
-        <h2 id="t-look">Componi il look.</h2>
-        <fieldset class="scelta" id="scelta-sopra"><legend>Sopra</legend><div class="fila"></div></fieldset>
-        <fieldset class="scelta" id="scelta-sotto"><legend>Sotto</legend><div class="fila"></div></fieldset>
-      </div>
-      <div class="lato toni">
-        <fieldset class="scelta" id="scelta-tono"><legend>Tono</legend><p class="nome-tono" id="nome-tono" aria-hidden="true">Bianco</p><div class="campioni"></div></fieldset>
-        <div class="note" id="note" aria-live="polite"></div>
-      </div>
-      <p class="lato azioni colonna">
-        <button type="button" class="bottone vuoto" id="sorprendimi">Sorprendimi</button>
-        <button type="button" class="bottone vuoto" id="gira">Fallo girare</button>
-        <a class="bottone" href="#su-misura">Portalo alle tue misure</a>
-      </p>
-      <p class="suggerimento">Trascina per girarlo. Tocca un capo o la parete per cambiarli.</p>
-    </div>
-  </section>
-
-  <section id="su-misura" class="capitolo" aria-labelledby="t-misura">
-    <div class="scena misura">
-      <div class="testo">
-        <h2 id="t-misura">Niente taglie.</h2>
-        <p>Si parte dal corpo. Sposta una misura: la figura cambia e il capo la segue.</p>
-        <p class="nota">Valori indicativi. Le misure definitive si prendono in studio a Roma o in videochiamata.</p>
-      </div>
-      <form class="metro" id="metro" aria-label="Misure del corpo">
-        <div class="voci" role="group" aria-label="Quale misura"></div>
-        <div class="cursori"></div>
-        <p class="azioni"><button type="button" class="filo" id="base">Torna alla figura di partenza</button></p>
+      <form class="foglio" autocomplete="off">
+        <i class="fascia"></i>
+        <div class="schede" role="group" aria-label="Che cosa scegliere">
+          <button type="button" data-apre="sopra">Sopra</button><button type="button" data-apre="sotto">Sotto</button><button type="button" data-apre="colore">Colore</button><button type="button" data-apre="misure">Misure</button>
+        </div>
+        <fieldset class="gruppo" data-di="sopra" aria-label="Sopra"><h2><span data-dato="sopra-tipo">Felpa con zip</span> <small data-dato="sopra-nome">F.01.4</small></h2><div class="fila"></div></fieldset>
+        <fieldset class="gruppo" data-di="sotto" aria-label="Sotto"><h2><span data-dato="sotto-tipo">Pantalone dritto</span> <small data-dato="sotto-nome">P.05.1</small></h2><div class="fila"></div></fieldset>
+        <fieldset class="gruppo" data-di="colore" aria-label="Colore"><h2 data-dato="tono">Nero</h2><div class="fila"></div></fieldset>
+        <fieldset class="gruppo" data-di="misure" aria-label="Misure"><h2><span data-dato="misura">Torace</span> <small data-dato="centimetri">98,5 cm</small></h2><div class="cursori"></div><div class="punti" id="punti"><svg aria-hidden="true"></svg></div></fieldset>
+        <a class="bottone grande" data-chat id="prenota" href="#negozio"><svg class="glifo" aria-hidden="true"><use href="#whatsapp"/></svg><span>Prenota su WhatsApp</span></a>
       </form>
     </div>
   </section>
 
-  <section id="manifattura" class="capitolo" aria-labelledby="t-manifattura">
+  <!-- recapiti: si cambiano solo qui, tutti gli altri pulsanti li leggono da queste righe -->
+  <section id="negozio" class="capitolo" aria-label="Negozio">
+    <i class="fascia"></i>
     <div class="scena">
-      <div class="testo">
-        <h2 id="t-manifattura">La manifattura è visibile.</h2>
-        <p>Dietro la superficie ci sono pannelli, margini e cuciture. È lì che lavoriamo.</p>
+      <div class="completo" role="img" aria-label="ZEROUNDICI Manifattura"><svg viewBox="0 0 1000 480.92"><use href="#simbolo"/></svg><svg viewBox="0 0 1390.5 156.9"><use href="#scritta"/></svg><svg viewBox="0 0 1369.5 95.6"><use href="#manifattura"/></svg></div>
+      <div class="recapiti">
+        <p>Su misura. <br>Su appuntamento.</p>
+        <address>
+          <a class="bottone enorme" id="chat" href="https://wa.me/393928582016" target="_blank" rel="noopener"><svg class="glifo" aria-hidden="true"><use href="#whatsapp"/></svg><span><small>WhatsApp</small> 392 858 2016</span></a>
+          <a class="bottone enorme" id="sede" href="https://www.google.com/maps/dir/?api=1&amp;destination=Via+Padre+Angelo+Paoli+78+Roma" target="_blank" rel="noopener"><svg class="glifo" viewBox="0 0 1000 480.92" aria-hidden="true"><use href="#simbolo"/></svg><span><small>Negozio, Roma</small> Via Padre Angelo Paoli 78</span></a>
+        </address>
+        <p><a href="https://www.instagram.com/zeroundicistudio/" target="_blank" rel="noopener">@zeroundicistudio</a></p>
       </div>
-      <ol class="fasi">
-        <li><h3>Ricerca materiali</h3><p>Peso, mano, tenuta: il tessuto si sceglie in laboratorio.</p></li>
-        <li><h3>Modellistica e sviluppo</h3><p>Il cartamodello si prova in 3D, si corregge, si riprova.</p></li>
-        <li><h3>Produzione interna</h3><p>Taglio e confezione restano nello stesso posto del progetto.</p></li>
-      </ol>
-    </div>
-  </section>
-
-  <section id="prenota" class="capitolo" aria-labelledby="t-prenota">
-    <div class="scena chiusura">
-      <article class="scheda" aria-labelledby="t-prenota">
-        <p class="occhiello"><span>Scheda del look</span> <span>Phase 01 · Beta</span></p>
-        <h2 id="t-prenota">Da qui si comincia.</h2>
-        <div class="capi-scheda" id="capi-scheda"></div>
-        <dl class="righe" id="righe"></dl>
-        <p class="nota">Tono e misure sono indicativi. Tessuto e misure definitive si decidono insieme, in laboratorio.</p>
-        <p class="azioni"><a class="bottone" id="whatsapp" href="https://wa.me/393928582016" target="_blank" rel="noopener">Prenota la prova su WhatsApp</a> <button type="button" class="filo" id="copia">Copia la scheda</button></p>
-        <p class="esito" id="esito" role="status"></p>
-        <p class="recapiti">WhatsApp <span id="telefono">392 858 2016</span><br>Via Padre Angelo Paoli, 78 · Roma</p>
-      </article>
     </div>
   </section>
 </main>
 
-<footer class="piede">
-  <p class="motto">Product before hype.</p>
-  <div class="colonne">
-    <p>Non seguiamo il mercato.<br>Costruiamo una direzione.</p>
-    <p>Via Padre Angelo Paoli, 78 · Roma</p>
-    <p><a href="https://wa.me/393928582016" target="_blank" rel="noopener">WhatsApp 392 858 2016</a><br><a href="https://www.instagram.com/zeroundicistudio/" target="_blank" rel="noopener">@zeroundicistudio</a></p>
-    <p>Tecnica · Identità · Funzione<br>Phase 01 · Beta · Manifattura in apertura</p>
-  </div>
-  <svg class="marchio-grande" viewBox="0 -1.75 904.89 102.03" role="img" aria-label="ZEROUNDICI"><path fill-rule="evenodd" d="M6.37 1.35H94.3L37.8 79.1H89.7V97.11H0L55.93 19.45H6.37ZM105.53 1.35H178.24V19.45H126.36V40.47H172.15V58.7H126.36V79.1H178.24V97.11H105.53ZM197.32 97.11V1.35H240.97A33.55 33.55 0 0 1 255.4 65.2L279.9 97.11H254.84L232.11 67.4H218.05V97.11ZM218.05 19.45V49.6H240.6A15.08 15.08 0 0 0 240.6 19.45ZM288.85 49.27a50.72 50.72 0 1 0 101.44 0a50.72 50.72 0 1 0 -101.44 0ZM308.75 49.27a30.82 30.82 0 1 1 61.64 0a30.82 30.82 0 1 1 -61.64 0ZM325.6 49.27a13.97 13.97 0 1 0 27.94 0a13.97 13.97 0 1 0 -27.94 0ZM408.05 1.35H428.88V58.2A22.03 22.6 0 0 0 472.93 58.2V1.35H493.76V55.2A42.86 44.4 0 0 1 408.05 55.2ZM515.47 97.11V-1.75L581.33 56.58V1.35H602.16V100.28L536.08 42V97.11ZM623.75 1.35H665.5A47.88 47.88 0 0 1 665.5 97.11H623.75ZM644.58 19.45V79.1H662.4A29.6 29.83 0 0 0 662.4 19.45ZM731.71 1.35H752.55V97.11H731.71ZM866 26.27L847.3 33.7A30.72 30.72 0 1 0 847.3 64.8L866 72.27A50.72 50.72 0 1 1 866 26.27ZM884.06 1.35H904.89V97.11H884.06Z"/></svg>
-  <p class="anno">Roma, MMXXVI</p>
-</footer>
-
 <div class="etichette" id="etichette" aria-hidden="true"></div>
-<p class="quota" id="quota" aria-hidden="true"></p>
-<script type="module" src="js/sito.js" onerror="document.documentElement.classList.add('senza-3d')"></script>
+<script type="module" src="js/sito.js" onerror="document.documentElement.classList.add('senza-3d', 'senza-js')"></script>
 </body>
 </html>

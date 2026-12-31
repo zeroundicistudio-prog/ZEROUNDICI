@@ -1,8 +1,8 @@
 import * as THREE from '../vendor/three.palco.js';
 import { matMetro, LO, LATO } from './materiali.js';
 
-// Il metro rosso. Non è un disegno: taglia il capo indossato alla quota giusta,
-// ci passa attorno teso e conta i centimetri che trova.
+// Il metro da sarto. Non è un disegno: taglia il capo indossato alla quota giusta e ci passa attorno teso.
+// Il numero dove si chiude è la misura scelta, la stessa scritta accanto al punto.
 
 const LARGO = 0.021; // nastro alto 21 mm
 const quota = (v, i, c) => (v[i * 4 + c] / 65535) * LATO + LO[c];
@@ -33,11 +33,11 @@ function smussa(p, giri, chiusa) {
 }
 
 // il nastro disegnato: una tacca al centimetro, il numero ogni dieci
-function nastro() {
+function nastro(fondo, segni) {
   const c = document.createElement('canvas'); c.width = 4096; c.height = 64; const x = c.getContext('2d'); const cm = 4096 / 220;
-  x.fillStyle = '#C8102E'; x.fillRect(0, 0, 4096, 64); x.fillStyle = '#F2F2F0';
+  x.fillStyle = fondo; x.fillRect(0, 0, 4096, 64); x.fillStyle = segni;
   for (let i = 0; i < 220; i++) { const h = i % 10 === 0 ? 64 : i % 5 === 0 ? 30 : 18; x.fillRect(i * cm - 1.4, 0, 2.8, h); }
-  x.textBaseline = 'middle'; x.font = '600 46px Inter, system-ui, sans-serif';
+  x.textBaseline = 'middle'; x.font = `700 46px ${getComputedStyle(document.body).fontFamily}`;
   for (let i = 10; i < 220; i += 10) { x.save(); x.translate(i * cm + 7, 38); x.scale(cm / 30, 1); x.fillText(String(i), 0, 0); x.restore(); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = THREE.ClampToEdgeWrapping; t.generateMipmaps = true; return t;
 }
@@ -49,12 +49,15 @@ export class Metro {
     this.pos = new THREE.BufferAttribute(new Float32Array(N * 6), 3); this.nrm = new THREE.BufferAttribute(new Float32Array(N * 6), 3); this.uv = new THREE.BufferAttribute(new Float32Array(N * 4), 2);
     const idx = []; for (let i = 0; i < N - 1; i++) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 2, i * 2 + 1, i * 2 + 3);
     g.setAttribute('position', this.pos); g.setAttribute('normal', this.nrm); g.setAttribute('uv', this.uv); g.setIndex(idx);
-    this.u = { uNastro: { value: nastro() }, uCorsa: { value: 0 }, uSegue: { value: 1 }, uLungo: { value: 1 } };
+    this.nastri = { rosso: nastro('#D3161E', '#FFFFFF'), bianco: nastro('#FFFFFF', '#0E0E0F'), nero: nastro('#0E0E0F', '#FFFFFF') }; this.u = { uNastro: { value: this.nastri.rosso }, uCorsa: { value: 0 }, uSegue: { value: 1 }, uLungo: { value: 1 } };
+    this.lato = 0.62; // dove sta il metro dell'altezza, in metri dall'asse della figura
     this.maglia = new THREE.Mesh(g, matMetro(palco.u, this.u)); this.maglia.frustumCulled = false; this.maglia.visible = false; this.maglia.renderOrder = 2;
     palco.uomo.add(this.maglia);
   }
 
-  mostra(nome) { if (nome === this.nome && !this.prossimo) return; this.prossimo = { nome }; }
+  // il nastro cambia colore dove non si vedrebbe
+  mostra(nome, colore, cm) { this.u.uNastro.value = this.nastri[colore]; this.cm = cm; if (nome === this.nome && !this.prossimo) this.u.uLungo.value = cm; else this.prossimo = { nome }; }
+  scosta(x) { x = Math.min(0.62, x); if (Math.abs(x - this.lato) < 0.01) return; this.lato = x; if (this.nome === 'altezza') this.traccia(); }
 
   // tutti i punti in cui i capi attraversano la quota y
   #fetta(y, { braccia = false, largo = 0.30 } = {}) {
@@ -99,19 +102,16 @@ export class Metro {
     if (nome === 'spalle') {
       const a = anello(1.445, { braccia: true, largo: 0.225 }); if (!a) return null; const zc = a.reduce((t, q) => t + q[2] / a.length, 0); const f = a.filter((q) => q[2] > zc + 0.02 && Math.abs(q[0]) < 0.212).sort((m, n) => m[0] - n[0]); return { p: ricampiona(f, 60, false) };
     }
-    const [s, g, m] = [J.J_upperarm_l_head ?? J.upperarm_l_head, J.J_lowerarm_l_head ?? J.lowerarm_l_head, J.J_hand_l_head ?? J.hand_l_head];
-    if (nome === 'manica') { const q = ricampiona([[s[0] + 0.012, s[1] + 0.03], [g[0], g[1]], [m[0], m[1]]], 48, false); return { p: smussa(this.#davanti(q, true), 6, false) }; }
-    if (nome === 'gamba') { const q = ricampiona([[0.035, 0.862], [0.075, 0.5], [0.098, 0.075]], 60, false); return { p: smussa(this.#davanti(q, false), 8, false) }; }
-    return null;
+    // braccio e gamba a sinistra di chi guarda, dove stanno i loro punti; il corpo è simmetrico
+    const [s, g, m] = [J.upperarm_l_head, J.lowerarm_l_head, J.hand_l_head];
+    if (nome === 'manica') { const q = ricampiona([[-s[0] - 0.012, s[1] + 0.03], [-g[0], g[1]], [-m[0], m[1]]], 48, false); return { p: smussa(this.#davanti(q, true), 6, false) }; }
+    const q = ricampiona([[-0.035, 0.862], [-0.075, 0.5], [-0.098, 0.075]], 60, false); return { p: smussa(this.#davanti(q, false), 8, false) };
   }
 
   // costruisce il nastro lungo il percorso
   traccia() {
-    const nome = this.nome; if (!nome) return; const P = this.p; let r;
-    if (nome === 'altezza') {
-      const alto = P.sposta(new THREE.Vector3(0, P.metaCorpo.altezza, 0.02)).y; const x = 0.62; r = { p: Array.from({ length: 48 }, (_, i) => [x, (alto * i) / 47, 0.02]) };
-      this.u.uSegue.value = 0;
-    } else { r = this.#percorso(nome); this.u.uSegue.value = 1; }
+    const nome = this.nome; if (!nome) return; const alto = nome === 'altezza'; this.u.uSegue.value = +!alto; // quello dell'altezza sta dritto accanto alla figura e arriva in cima alla testa disegnata
+    const r = alto ? { p: Array.from({ length: 48 }, (_, i) => [this.lato, (this.p.cima().disegnata * i) / 47, 0.02]) } : this.#percorso(nome);
     if (!r?.p) { this.maglia.visible = false; return; }
     const N = this.N; const q = ricampiona(r.p, r.chiuso ? N - 1 : N, !!r.chiuso); if (r.chiuso) q.push([...q[0]]);
     const vert = Math.abs(q[N - 1][1] - q[0][1]) > 0.25; const a = new THREE.Vector3(), b = new THREE.Vector3(), t = new THREE.Vector3(), n = new THREE.Vector3(), l = new THREE.Vector3();
@@ -120,22 +120,7 @@ export class Metro {
       if (vert) { l.set(t.y > 0 ? -1 : 1, 0, 0); l.addScaledVector(t, -l.dot(t)).normalize(); /* così i numeri si leggono anche salendo */ n.crossVectors(l, t).normalize(); if (n.z < 0) n.negate(); } else { l.set(0, 1, 0).addScaledVector(t, -t.y).normalize(); n.crossVectors(t, l).normalize(); if (n.x * q[i][0] + n.z * (q[i][2] - 0.01) < 0) n.negate(); }
       for (const [k, s] of [[0, 0.5], [1, -0.5]]) { const o = i * 2 + k; this.pos.setXYZ(o, q[i][0] + l.x * LARGO * s, q[i][1] + l.y * LARGO * s, q[i][2] + l.z * LARGO * s); this.nrm.setXYZ(o, n.x, n.y, n.z); this.uv.setXY(o, i / (N - 1), k ? 0 : 1); }
     }
-    this.pos.needsUpdate = this.nrm.needsUpdate = this.uv.needsUpdate = true; this.punti = q; this.chiuso = r.chiuso; this.conta();
-  }
-
-  // la lunghezza vera del nastro, con le misure del momento (cm)
-  conta() {
-    if (!this.punti.length) return 0; const A = new THREE.Vector3(), B = new THREE.Vector3(), v = new THREE.Vector3(); let L = 0; const segue = this.u.uSegue.value;
-    this.punti.forEach((q, i) => { v.set(...q); if (segue) this.p.sposta(v, B); else B.copy(v); if (i) L += A.distanceTo(B); A.copy(B); }); this.u.uLungo.value = L * 100;
-    // il nastro sta 7 mm fuori dal tessuto: attorno a un giro chiuso sono 2π·0,7 cm in più
-    this.misura = L * 100 - (this.chiuso ? 2 * Math.PI * 0.7 : 0); return this.misura;
-  }
-
-  // dove attaccare la scritta: il punto più a destra per chi guarda
-  ancora(dove = new THREE.Vector3()) {
-    if (!this.maglia.visible || !this.punti.length) return null; let m = null, mx = -9; const v = new THREE.Vector3();
-    if (this.nome === 'altezza') m = this.punti[this.punti.length - 1]; else for (const q of this.punti) { v.set(...q); v.applyMatrix4(this.p.uomo.matrixWorld); if (v.x > mx && v.z > -0.25) { mx = v.x; m = q; } }
-    if (!m) return null; dove.set(...m); if (this.u.uSegue.value) this.p.sposta(dove, dove); return dove.applyMatrix4(this.p.uomo.matrixWorld);
+    this.pos.needsUpdate = this.nrm.needsUpdate = this.uv.needsUpdate = true; this.punti = q; this.u.uLungo.value = this.cm;
   }
 
   passo(dt) {
@@ -143,6 +128,6 @@ export class Metro {
       this.corsa = Math.max(0, this.corsa - dt * (this.p.fermo ? 99 : 3.4)); if (this.corsa <= 0) { this.nome = this.prossimo.nome; this.prossimo = null; if (this.nome) this.traccia(); }
     } else if (this.nome) this.corsa = Math.min(1, this.corsa + dt * (this.p.fermo ? 99 : 1.25));
     this.maglia.visible = this.corsa > 0.001 && !!this.punti.length; const c = this.corsa; this.u.uCorsa.value = c * c * (3 - 2 * c);
-    if (this.maglia.visible && !this.p.misureFerme) { if (this.nome === 'altezza') this.traccia(); else this.conta(); }
+    if (this.maglia.visible && !this.p.misureFerme && this.nome === 'altezza') this.traccia();
   }
 }
