@@ -1,2 +1,8 @@
 # Materiale privato: non pubblicare finché il repository è pubblico
 knowledge/
+
+# Scatti di prova, si rifanno con strumenti/scatti.mjs
+scatti/
+
+# Playwright, serve solo agli strumenti
+node_modules/
