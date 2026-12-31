@@ -1,6 +1,6 @@
 export const meta = {
   name: 'migliora-sito',
-  description: 'Esegue in ordine i prompt di strumenti/prompt.md sul sito ZEROUNDICI; poi tre revisori separati cercano difetti e uno li corregge, per due giri al massimo',
+  description: 'Esegue in ordine i prompt di strumenti/prompt.md sul sito Zeroundici; poi tre revisori separati cercano difetti e uno li corregge, per due giri al massimo',
   whenToUse: 'Per migliorare o ricontrollare il sito. args: { passi: [3, 5] } esegue solo quei prompt, { passi: [] } fa solo il controllo finale, { richiesta: "..." } aggiunge una richiesta di oggi. Senza args esegue tutta la sequenza: sono più di dieci agenti, ci vuole tempo.',
   phases: [
     { title: 'Prompt', detail: 'uno alla volta: ognuno parte dal lavoro di quello prima' },
@@ -15,7 +15,7 @@ const oggi = richiesta ? `\nRichiesta di oggi, da tenere presente: ${richiesta}`
 const PATTI = 'Lavora solo in site/ e strumenti/. Non fare commit e non pubblicare niente. Scatti e file di prova vanno in scatti/.'
 
 const ESITO = { type: 'object', required: ['fatto', 'resta'], properties: { fatto: { type: 'array', items: { type: 'string' }, description: 'che cosa è cambiato, una riga per voce' }, resta: { type: 'array', items: { type: 'string' }, description: 'che cosa non è ancora vero o non è corretto, con il motivo' } } }
-const DIFETTI = { type: 'object', required: ['difetti'], properties: { difetti: { type: 'array', items: { type: 'object', required: ['dove', 'problema', 'gravita'], properties: { dove: { type: 'string', description: 'schermo, scena e colore, oppure file e riga' }, problema: { type: 'string', description: 'che cosa si vede e come rifarlo' }, scatto: { type: 'string', description: 'percorso dello scatto' }, gravita: { enum: ['alta', 'media', 'bassa'] } } } } } }
+const DIFETTI = { type: 'object', required: ['difetti'], properties: { difetti: { type: 'array', items: { type: 'object', required: ['dove', 'problema', 'gravita'], properties: { dove: { type: 'string', description: 'schermo, stato della pagina e tono, oppure file e riga' }, problema: { type: 'string', description: 'che cosa si vede e come rifarlo' }, scatto: { type: 'string', description: 'percorso dello scatto' }, gravita: { enum: ['alta', 'media', 'bassa'] } } } } } }
 // quello che un prompt o una correzione lascia aperto conta come un difetto da ritrovare
 const aperti = (dove, esito) => (esito?.resta ?? ['non è arrivato in fondo']).map((problema) => ({ dove, problema, gravita: 'alta' }))
 

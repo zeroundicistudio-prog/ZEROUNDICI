@@ -38,8 +38,11 @@ async function scarica(url, avanza) {
   return JSON.parse(tutto + testo.decode());
 }
 
+// una rete di telefono inciampa: prima di arrendersi si riprova due volte
+export async function insisti(f) { for (const pausa of [600, 1800]) try { return await f(); } catch { await new Promise((r) => setTimeout(r, pausa)); } return f(); }
+
 export async function leggiModello(url, avanza) {
-  const { meta, colonne, dati } = await scarica(url, avanza); const grezzo = await sgonfia(dati); const a = {};
+  const { meta, colonne, dati } = await insisti(() => scarica(url, avanza)); const grezzo = await sgonfia(dati); const a = {};
   for (const [nome, [tipo, righe, quante, da, byte]] of Object.entries(colonne)) a[nome] = { v: decodifica(tipo, righe, quante, new Uint8Array(grezzo, da, byte)), n: righe, c: quante };
   return { meta, a };
 }

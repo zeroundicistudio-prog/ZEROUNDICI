@@ -29,15 +29,16 @@ export class Capo {
       uUv: { value: new THREE.Vector3(meta.uvlo[0], meta.uvlo[1], meta.uvs) }, uSmax: { value: meta.smax },
       uFase: { value: new THREE.Vector4(1, 1, 1, Math.random() * 6) }, uPezzi: { value: this.pezzi }, uZeta: condivisi.uZetaPezzi, uScalaP: { value: 1 },
       uOa: { value: new THREE.Vector4() }, uColA: { value: this.colA }, uColB: { value: this.colB },
-      uStoffa: { value: new THREE.Vector4() }, uLinguetta: { value: 0 }, uVela: { value: 0 }, uDritto: { value: 1 },
-      uQuadroF: comuni.uQuadro, uSpesso: { value: 1.6 }, uRosso: { value: new THREE.Vector3(0.784, 0.063, 0.18) },
+      uStoffa: { value: new THREE.Vector4() }, uLinguetta: { value: 0 }, uMano: condivisi.uMano,
+      uQuadroF: comuni.uQuadro, uSpesso: { value: 1.6 }, uRosso: condivisi.uRosso,
       uInchiostro: condivisi.uInchiostro, uTraccia: { value: new THREE.Vector2(0, 0) },
     };
     this.gruppo = new THREE.Group();
     this.maglia = new THREE.Mesh(g, matCapo(comuni, this.uniformi, n, false));
     this.maglia.userData.ombra = matCapo(comuni, this.uniformi, n, true);
     this.maglia.frustumCulled = false;
-    this.gruppo.add(this.maglia);
+    this.margini = new THREE.Mesh(this.#margini(a, g), this.maglia.material); this.margini.frustumCulled = false;
+    this.gruppo.add(this.maglia, this.margini);
 
     this.specchi = this.#versi(a);
     this.filo = this.#cuciture(a, g, comuni, n);
@@ -59,7 +60,14 @@ export class Capo {
     return Array.from(area, (x) => x < 0);
   }
 
-  // il filo rosso: zig-zag fra i due lembi di ogni cucitura
+  // colli, polsini, fondi e cinture stanno un millimetro più in dentro del resto: a capo cucito una striscia chiude la fessura, da cui si vedrebbe la pelle
+  #margini(a, g) {
+    const cp = a.cp.v, v = a.pos.v, idx = []; const aperti = (k) => { const i = cp[k * 2] * 4, j = cp[k * 2 + 1] * 4; return Math.hypot(v[i] - v[j], v[i + 1] - v[j + 1], v[i + 2] - v[j + 2]) > 2; };
+    for (const [, , , , da, quanti] of this.meta.cuciture) for (let k = da; k + 1 < da + quanti; k++) if (aperti(k) || aperti(k + 1)) { const [a0, b0, a1, b1] = cp.subarray(k * 2, k * 2 + 4); idx.push(a0, a1, b0, b0, a1, b1); }
+    const q = new THREE.BufferGeometry(); for (const [nome, x] of Object.entries(g.attributes)) q.setAttribute(nome, x); q.setIndex(idx); q.boundingSphere = g.boundingSphere; return q;
+  }
+
+  // l'imbastitura: zig-zag fra i due lembi di ogni cucitura
   #cuciture(a, g, comuni, n) {
     const cp = a.cp.v; const seg = [];
     for (const [, , , , da, quanti] of this.meta.cuciture) {
@@ -110,14 +118,18 @@ export class Capo {
     const m = new THREE.Mesh(g, matTraccia(comuni, { ...this.uniformi, uSpesso: { value: 1.2 } }, n)); m.frustumCulled = false; m.renderOrder = 4; return m;
   }
 
-  // posa i pannelli sulla parete, ai due lati della figura: a grandezza vera se ci stanno, altrimenti un po' ridotti
-  disponi({ sx, dx, alto, basso }) {
-    for (let scala = 1; scala > 0.3; scala *= 0.94) { const righe = this.#ripiani(sx, dx, scala); if (righe && righe.every((r) => r.tot <= alto - basso) || scala < 0.34) { this.#posa(righe ?? [], [sx, dx], alto, basso, scala); return; } }
+  // posa i pannelli sulla parete, ai due lati della figura: a grandezza vera se ci stanno, altrimenti un po' ridotti.
+  // Dove c'è poco posto la fascia del fondo può stare in piedi lungo il margine: è lunga un metro, e sdraiata rimpicciolirebbe tutti gli altri
+  disponi({ sx, dx, alto, basso, ritta }) {
+    for (let scala = 1; scala > 0.3; scala *= 0.94) for (const inPiedi of ritta ? [false, true] : [false]) {
+      const righe = this.#ripiani(sx, dx, scala, inPiedi); if (righe && righe.every((r) => r.tot <= alto - basso) || scala < 0.34) { this.#posa(righe ?? [], [sx, dx], alto, basso, scala); return; }
+    }
   }
 
-  #ripiani(sx, dx, scala) {
+  #ripiani(sx, dx, scala, inPiedi) {
     const aria = 0.055; const larghi = [sx[1] - sx[0], dx[1] - dx[0]];
-    const misure = this.pannelli.map((p, k) => ({ k, w: (p.hi[0] - p.lo[0]) * scala, h: (p.hi[1] - p.lo[1]) * scala, p })).sort((a, b) => b.w * b.h - a.w * a.h);
+    const tutte = this.pannelli.map((p, k) => ({ k, w: (p.hi[0] - p.lo[0]) * scala, h: (p.hi[1] - p.lo[1]) * scala, p })).sort((a, b) => b.w * b.h - a.w * a.h);
+    const fascia = inPiedi && tutte.find((m) => m.w > 6 * m.h), misure = tutte.filter((m) => m !== fascia); if (fascia) { [fascia.w, fascia.h] = [fascia.h, fascia.w]; larghi[0] -= fascia.w + 1.5 * aria; }
     const lati = [[], []], area = [0, 0];
     for (const m of misure) {
       const cape = [0, 1].filter((s) => m.w <= larghi[s] + 1e-6); if (!cape.length) return null;
@@ -127,20 +139,25 @@ export class Capo {
       const righe = []; for (const m of lista.sort((a, b) => b.h - a.h)) {
         let r = righe.find((q) => q.w + m.w <= larghi[s] && m.h <= q.h + 0.02); if (!r) { r = { w: 0, h: m.h, el: [] }; righe.push(r); } r.el.push(m); r.w += m.w + aria;
       }
-      righe.tot = righe.reduce((t, r) => t + r.h + aria, -aria); return righe;
+      righe.tot = righe.reduce((t, r) => t + r.h + aria, -aria); if (fascia && !s) { righe.fascia = fascia; righe.tot = Math.max(righe.tot, fascia.h); } return righe;
     });
   }
 
   #posa(lati, zone, alto, basso, scala) {
     const aria = 0.055; const tutti = []; this.uniformi.uScalaP.value = scala;
     lati.forEach((righe, s) => {
-      const [x0, x1] = zone[s]; let y = Math.min(alto, (alto + basso) / 2 + righe.tot / 2);
+      let [x0, x1] = zone[s], y = Math.min(alto, (alto + basso) / 2 + righe.tot / 2);
+      if (righe.fascia) {
+        const m = righe.fascia, giu = this.specchi[m.k], cima = y - (righe.tot - m.h) / 2;
+        this.pezzi[m.k].set(x0 + scala * m.p.hi[1], cima - m.h + scala * (giu ? m.p.hi[0] : -m.p.lo[0]), 0, (giu ? 100 : 0) + Math.PI / 2);
+        m.p.centro = [x0 + m.w / 2, cima - m.h / 2]; tutti.push(m); x0 += m.w + 1.5 * aria;
+      }
       for (const r of righe) {
         const vuoto = x1 - x0 - (r.w - aria); let x = x0 + vuoto * (s ? 0.35 : 0.65);
         for (const m of s ? r.el : [...r.el].reverse()) {
           const giu = this.specchi[m.k]; // il dritto guarda il muro: si ribalta
           this.pezzi[m.k].set(x + scala * (giu ? m.p.hi[0] : -m.p.lo[0]), y - m.h - m.p.lo[1] * scala, 0, giu ? 100 : 0);
-          m.p.centro = [x + m.w / 2, y - m.h / 2]; m.p.cima = y; tutti.push(m); x += m.w + aria;
+          m.p.centro = [x + m.w / 2, y - m.h / 2]; tutti.push(m); x += m.w + aria;
         }
         y -= r.h + aria;
       }
@@ -177,7 +194,7 @@ export class Capo {
     const tratto = blocca(s / 0.16), taglio = blocca((s - 0.08) / 0.14), volo = blocca((s - 0.2) / 0.42), cuce = blocca((s - 0.5) / 0.5);
     u.uFase.value.set(volo, cuce, taglio, u.uFase.value.w);
     u.uTraccia.value.set(tratto, 0.55 * blocca(s / 0.05) * (1 - dolce((s - 0.72) / 0.25)));
-    this.gruppo.visible = taglio > 0; this.traccia.visible = s > 0 && s < 0.98; this.filo.visible = volo > 0.9 && cuce < 1;
+    this.gruppo.visible = taglio > 0; this.traccia.visible = s > 0 && s < 0.98; this.filo.visible = volo > 0.9 && cuce < 1; this.margini.visible = s >= 1;
     // quanto il capo copre già il corpo
     this.copre = dolce((cuce - 0.45) / 0.35); this.ombreggia = dolce((volo - 0.6) / 0.4) * (0.35 + 0.65 * dolce(cuce));
   }

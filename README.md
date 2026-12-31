@@ -1,6 +1,6 @@
 # Dal corpo al capo
 
-Il sito di ZEROUNDICI con il configuratore 3D: una figura digitale segue il cursore con lo sguardo, i pezzi del cartamodello le si cuciono addosso scorrendo la pagina, e chi guarda sceglie sopra, sotto, colore e misure e prenota la prova su WhatsApp.
+Il sito di Zeroundici: una sola schermata, con il camerino 3D e la mappa del negozio. Un uomo digitale segue il cursore con lo sguardo; chi guarda sceglie sopra, sotto, tono e misure, vede il capo cucirsi addosso e prenota la prova su WhatsApp. Sotto, la mappa vera del quartiere risponde alle domande.
 
 Sono file statici: nessuna installazione, nessuna compilazione, nessuna richiesta a servizi esterni.
 
@@ -18,7 +18,7 @@ Poi si apre http://localhost:8000.
 
 La cartella da pubblicare è `site/`, così com'è, su qualsiasi hosting statico. Due accorgimenti:
 
-- l'hosting deve comprimere i `.json` (quasi tutti lo fanno da soli): la prima apertura scende da 3 a 2 MB;
+- l'hosting deve comprimere i `.json` (quasi tutti lo fanno da soli): la prima apertura scende da 3,9 a 2,7 MB;
 - in `site/index.html` il valore di `og:image` va completato con l'indirizzo del sito, altrimenti l'anteprima dei link condivisi resta senza immagine.
 
 ## Migliorarlo
@@ -29,11 +29,13 @@ In [`strumenti/prompt.md`](strumenti/prompt.md) ci sono le regole del marchio e 
 
 | Cosa | Dove |
 | --- | --- |
-| Numero WhatsApp, indirizzo, Instagram | sezione negozio in fondo a `site/index.html`: tutti i pulsanti li leggono da lì |
-| Capi: nome, codice, colori di costine, zip e cuciture | `CAPI` in `site/js/catalogo.js`; il primo di ogni lato è quello dell'apertura |
-| Colori di parete, simbolo e tessuto | `TONI` in `site/js/catalogo.js`; i colori della pagina stanno in cima a `site/css/stile.css` |
+| Numero WhatsApp, indirizzo, Instagram | `site/index.html`: si cercano `393928582016`, `392 858 2016`, `Via Padre Angelo Paoli 78` e `zeroundicistudio`, e si sostituiscono dappertutto |
+| Domande e risposte | `site/index.html`: ogni domanda è un pulsante, la sua risposta è il blocco `r-…` con lo stesso nome. Che cosa fa la scena mentre si legge: `SCENE` in `site/js/sito.js` |
+| Testo dei messaggi WhatsApp | `CHAT` in `site/js/sito.js` |
+| Capi: nome, sigla, stoffa, colori di costine, zip e cuciture | `CAPI` in `site/js/catalogo.js`; il primo di ogni lato è quello dell'apertura |
+| Toni di parete, simbolo, capi e mappa | `TONI` in `site/js/catalogo.js`; testi e pulsanti in cima a `site/css/stile.css` |
 | Misure: valore di partenza e limiti | `MISURE` in `site/js/catalogo.js` |
-| Ritmo dello scorrimento e inquadrature | `site/js/regia.js` |
+| Posizione del negozio, fermata, nomi delle vie | in cima a `strumenti/mappa.py`, che riscrive `site/modelli/mappa.json` |
 
 Dopo un cambio si rifanno le immagini, si guardano gli scatti e si controlla che tutto funzioni ancora. Servono Node e Playwright con Chromium, che si installano una volta sola nella cartella del progetto:
 
@@ -55,29 +57,33 @@ node strumenti/scatti.mjs
 node strumenti/verifica.mjs
 ```
 
+L'ultimo si può lanciare anche a pezzi, per esempio `node strumenti/verifica.mjs telefoni mappa`: l'elenco delle parti è in testa al file.
+
 ## Com'è fatto
 
-- `js/sito.js` comandi, testi, misure sul corpo, puntatore e tastiera
-- `js/regia.js` lega lo scorrimento a camera, cartamodello e simbolo
-- `js/palco.js` scena, luce, ombra, figura, cambi di capo e di colore
-- `js/capo.js` un capo: pezzi sulla parete, taglio, volo, filo rosso; `js/volo.js` la strada di ogni pezzo attorno alla figura
-- `js/metro.js` il metro da sarto che legge le misure sul capo
-- `js/lettere.js` il simbolo 011 in rilievo, `js/materiali.js` e `js/glsl.js` i materiali
+- `js/sito.js` comandi, domande, messaggi, puntatore e tastiera
+- `js/regia.js` le inquadrature, calcolate dagli spazi della pagina
+- `js/palco.js` scena, luce, ombra, figura, sguardo, cambi di capo e di tono
+- `js/capo.js` un capo: dai pezzi sulla parete a cucito addosso
+- `js/mappa.js` il plastico del quartiere: strade, palazzi, negozio, percorso
+- `js/metro.js` il metro da sarto che si tende sul capo
+- `js/lettere.js` il simbolo 011 in rilievo, `js/materiali.js` e `js/glsl.js` materiali e luce, `js/molla.js` i movimenti
 - `js/nitidezza.js` sceglie quanti pixel disegnare, perché resti fluido anche dove la scheda grafica è debole
 - `js/dati.js` legge i modelli di `site/modelli/`
 
 Un look ha il suo link: `#look-f014-lino-nero`, con le misure in coda, in millimetri, se sono state toccate (`-m1855-1020-775-940-440-575-820`: altezza, torace, vita, fianchi, spalle, manica, gamba).
 
-Senza WebGL2 la figura diventa un'immagine ferma e il configuratore funziona lo stesso. Con «riduci movimento» attivo si passa da una posa all'altra senza animazioni.
+Senza WebGL2 la figura diventa un'immagine ferma e il resto funziona lo stesso. Senza JavaScript restano figura, indirizzo, indicazioni e WhatsApp. Con «riduci movimento» attivo si passa da una posa all'altra senza animazioni.
 
 ## I modelli
 
-Ogni capo è un JSON in `site/modelli/`: la maglia sul corpo, la stessa maglia distesa sul cartamodello, i pezzi con il loro contorno e l'elenco delle cuciture. Il formato è descritto in testa a `site/js/dati.js`. La testa della figura si modella con `strumenti/volto.mjs`, che parte dai modelli in `strumenti/partenza/`.
+Ogni capo è un JSON in `site/modelli/`: la maglia sul corpo, la stessa maglia distesa sul cartamodello, i pezzi con il loro contorno e l'elenco delle cuciture. Il formato è descritto in testa a `site/js/dati.js`.
 
 I sette capi sono ricostruzioni: cartamodelli ridisegnati partendo da render e scheda tecnica, poi simulati sulla figura. Numero di pezzi, cuciture e centimetri vengono da lì, non dai cartamodelli di produzione. Quando ci sono gli export CLO (OBJ o GLB con le UV del cartamodello) vanno convertiti nello stesso formato, e il resto del sito non cambia.
 
 ## Crediti
 
 - Figura: rete e dati di base MakeHuman / MPFB, CC0
+- Mappa: © [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL; altezze dei palazzi da [Overture Maps](https://overturemaps.org) (ODbL) dove ci sono, stimate dove mancano; civico dall'archivio nazionale ANNCSU, CC BY 4.0. `site/modelli/mappa.json` ne deriva e resta sotto ODbL
 - [three.js](https://threejs.org) 0.188, MIT, ridotto alle sole classi usate (`site/vendor/`)
-- [Red Hat Display](https://github.com/RedHatOfficial/RedHatFont), SIL Open Font License (`site/font/`)
+- [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk) e [Inter](https://github.com/rsms/inter), SIL Open Font License (`site/font/`)

@@ -11,13 +11,13 @@ export function creaComuni() {
   return {
     uMis: { value: null }, uMisLo: v(-0.62, -0.06, -0.34), uMisHi: v(0.62, 1.94, 0.4), uMisN: v(2, 2, 2),
     uTesta: v(), uPerno: v(0, 1.615, 0.015), uRespiro: v(), uInerzia: { value: new THREE.Vector2() },
-    uSole: v(-0.6, 0.5, 0.72), uCamera: v(), uChiaveT: due(), uCieloT: due(), uSuoloT: due(), uBordoT: due(), uPelleT: { value: new THREE.Vector2(1, 1) },
+    uSole: v(-0.6, 0.5, 0.72), uCamera: v(), uChiaveT: due(), uCieloT: due(), uSuoloT: due(), uBordoT: due(), uPelleT: { value: new THREE.Vector2(1, 1) }, uCalaT: { value: new THREE.Vector2(0, 0) },
     uOmbraM: { value: new THREE.Matrix4() }, uOmbra: { value: null }, uOmbraP: { value: new THREE.Vector4(1 / 2048, 1, 0.0035, 1) },
     uOnda: { value: new THREE.Vector4(0, 0, 0.94, 0.34) }, uQuadro: { value: new THREE.Vector2(1, 1) }, uTempo: { value: 0 },
   };
 }
 
-function materiale(comuni, propri, vert, frag, opz = {}, def = {}) {
+export function materiale(comuni, propri, vert, frag, opz = {}, def = {}) {
   return new THREE.RawShaderMaterial({
     glslVersion: THREE.GLSL3, uniforms: { ...comuni, ...propri }, defines: { CAMPIONI: 12, ...def },
     vertexShader: vert, fragmentShader: frag, ...opz,
@@ -200,13 +200,14 @@ uniform vec4 uFase;              // volo, cucitura, uscita, seme
 uniform vec4 uPezzi[NPEZZI];     // sulla parete: x, y, ritardo, rotazione
 uniform float uZeta;             // parete
 uniform float uScalaP;           // scala dei pezzi quando sono sulla parete
+uniform float uMano;             // quanto si toglie l'ombra della mano sulla coscia
 uniform vec4 uOa;
 out vec3 vP; centroid out vec3 vN; out vec2 vU; out vec4 vD; centroid out vec4 vC; centroid out vec4 vA; flat out int vZ; out float vTeso, vTaglio;
 float dolce(float t) { t = clamp(t, 0., 1.); return t * t * t * (t * (t * 6. - 15.) + 10.); }
 void main() {
   vec3 p = pos.xyz * ${LATO.toFixed(4)} + vec3(${LO.map((x) => x.toFixed(4)).join(',')}), a = arr.xyz * ${LATO.toFixed(4)} + vec3(${LO.map((x) => x.toFixed(4)).join(',')});
   vec3 n = normalize(nrm.xyz); vec2 q = uv * uUv.z + uUv.xy; int z = int(mi.x * 255. + .5), k = int(mi.y * 255. + .5);
-  vU = q; vD = vec4(ds.x * 40., ds.y * uSmax * 1000., 0., 0.); vC = vec4(cu.x * 25.5, cu.y * 31.875, cu.z, cu.w); vZ = z;
+  vU = q; vD = vec4(ds.x * 40., ds.y * uSmax * 1000., uMano * smoothstep(-.10, -.13, p.x) * smoothstep(-.24, -.22, p.x) * smoothstep(.60, .68, p.y) * smoothstep(.96, .93, p.y), 0.); vC = vec4(cu.x * 25.5, cu.y * 31.875, cu.z, cu.w); vZ = z;
   vec4 oc = mix(vec4(1.), occ, uOa); vA = vec4(mi.z * oc.x * oc.y * oc.z * oc.w, mi.w, 0., 0.);
   // cucitura: i lembi si chiudono dal basso verso l'alto
   float c = dolce(uFase.y * 1.75 - (p.y / 1.7) * .55 - .10); vTeso = c;
@@ -220,7 +221,11 @@ void main() {
     float arco = sin(t * PI); vec3 v = mix(f, w.xyz, t); v.z += arco * .42; v.y += arco * .06; v.x += arco * .05 * sin(q.y * 7. + uFase.w); v.z += arco * .05 * sin(q.x * 9. + q.y * 6. + uFase.w * 2. + t * 5.);
     w.xyz = v; M = normalize(mix(vec3(0., 0., 1.), M, t)); vTeso = min(vTeso, t);
   }
-  vP = w.xyz; vN = M; gl_Position = projectionMatrix * viewMatrix * w;
+  vP = w.xyz; vN = M; vec4 o = viewMatrix * w; gl_Position = projectionMatrix * o;
+#ifndef OMBRA
+  // la zip sta sopra il tessuto: le pieghe accanto, alte qualche millimetro, le mangerebbero i bordi
+  if (z == 5 || z == 6) { o.z += .006; o = projectionMatrix * o; gl_Position.z = o.z / o.w * gl_Position.w; }
+#endif
 }`;
 
 const CAPO_FRAG = /* glsl */ `${COMUNE}${LUCE}${RILIEVO}
@@ -228,7 +233,7 @@ in vec3 vP; centroid in vec3 vN; in vec2 vU; in vec4 vD; centroid in vec4 vC; ce
 uniform vec4 uFase;
 uniform vec3 uColA[9], uColB[9]; // per zona: tessuto, costina, cappuccio, cintura, linguetta, zip, metallo, fodera, filo
 uniform vec4 uStoffa;            // tipo, ruvidezza, pelosità, macchia
-uniform float uLinguetta; uniform float uVela; uniform float uDritto;
+uniform float uLinguetta;
 out vec4 colore;
 float tratto(float d, float s, float riga, float px, out float corsa) { // fila di punti a distanza "riga" dal bordo (mm)
   if (riga < .05) return 0.; float x = abs(d - riga), l = max(.42, px * .6); corsa = fract(s / 3.4);
@@ -238,19 +243,20 @@ void main() {
   float w_ = accendi();
   if (vTaglio > uFase.z && uFase.z < 1.) discard;
   vec3 N = normalize(vN), V = normalize(uCamera - vP);
-  bool fuori = gl_FrontFacing == (uDritto > 0.) || dot(N, V) > -.18; if (!fuori) N = -N; // sul profilo i triangoli voltati contano ancora come dritto
+  // sul profilo, per un paio di pixel, i triangoli voltati contano come il lato all'aperto: il dritto quasi dappertutto, la fodera dov'è rivoltata
+  float fv = dot(N, V), lembo = min(.18, fwidth(fv) * 2.); bool fuori = fv > lembo || (vA.x >= vA.y ? gl_FrontFacing || fv > -lembo : gl_FrontFacing && fv > 0.); if (!fuori) N = -N;
   int z = vZ; if (z == 1 && uLinguetta > 0. && abs(vU.x) > uLinguetta) z = 4; if (z == 4 && abs(vU.x) < uLinguetta) z = 1;
   int zc = (!fuori && z != 5 && z != 6) ? 7 : z;
   vec3 P = vP; Base b = base(P, N); vec3 gu = pend(b, vU.x), gv = pend(b, vU.y), gd = pend(b, vD.x) * .001; vec3 inc = vec3(0.);
   float px = max(length(vec2(dFdx(vU.x), dFdy(vU.x))), length(vec2(dFdx(vU.y), dFdy(vU.y)))) * 1000.; // millimetri per pixel
-  vec3 k = uColA[zc]; vec3 kb = uColB[zc]; float tinta = 1., ruv = uStoffa.y, felpa = uStoffa.z, spec = .038; float ao = fuori ? mix(.95, vA.x, vTeso) : mix(.5, vA.y * .9 + .05, vTeso); float scava = 0.; float filo = 0.;
+  vec3 k = uColA[zc]; vec3 kb = uColB[zc]; float tinta = 1., ruv = uStoffa.y, felpa = uStoffa.z, spec = .038; float ao = z == 5 ? .92 : fuori ? mix(.95, vA.x, vTeso) : mix(.5, vA.y * .9 + .05, vTeso); float scava = 0.; float filo = 0.;
   if (z == 1 || z == 4) { // costina 2x2
     float f = vU.x / .0052; float fw = fwidth(f), a = smoothstep(.60, .16, fw); float s = sin(f * 6.2831), c = cos(f * 6.2831);
     inc += gu * c * (.62 * a); tinta *= 1. - a * .30 * smoothstep(.15, -.95, s); tinta *= 1. - (1. - a) * .10; ruv = .92; felpa = .25;
     float m = vU.y / .0011, mw = fwidth(m), ma = smoothstep(.5, .15, mw); inc += gv * cos(m * 6.2831) * .16 * ma;
   } else if (z == 5) { // zip: nastro e denti
     float x = vU.x * 1000., y = vU.y * 1000.; float dente = smoothstep(2.1, 1.8, abs(x)); float passo = 2.4, f = fract(y / passo + (x > 0. ? .5 : 0.)); float yw = fwidth(y / passo), a = smoothstep(.55, .15, yw);
-    float t = smoothstep(.08, .22, f) * smoothstep(.92, .78, f); tinta = mix(.93, mix(.84, mix(.42, 1.06, t), a), dente); inc += gv * (cos(f * 6.2831) * .55 * a * dente); ruv = mix(.85, .34, dente); spec = .05; felpa = 0.;
+    float t = smoothstep(.08, .22, f) * smoothstep(.92, .78, f); tinta = mix(.93 - .22 * smoothstep(4.6, 5.5, abs(x)), mix(.84, mix(.42, 1.06, t), a), dente); inc += gv * (cos(f * 6.2831) * .55 * a * dente); ruv = mix(.85, .34, dente); spec = .05; felpa = 0.;
   } else if (z == 6) { ruv = .26; spec = .6; felpa = 0.; }
   else {
     int tipo = int(uStoffa.x + .5); vec2 mm = vU * 1000.;
@@ -284,7 +290,7 @@ void main() {
   }
   float piega = length(inc); inc *= min(1., 1.1 / max(piega, 1e-4)) * smoothstep(.02, .30, dot(N, V)); N = normalize(N - inc);
   float w = w_; vec3 alb = mix(k, kb, w) * tinta; if (filo > 0.) alb = mix(alb, z == 1 || z == 4 ? alb * 1.35 + .004 : mix(uColA[8], uColB[8], w), filo * (1. - vC.w)); alb *= 1. - scava * .55; ao *= 1. - scava * .45;
-  float nl = dot(N, uSole), nv = max(dot(N, V), 0.); float sh = ombra(vP, fuori ? normalize(vN) : -normalize(vN), 1.); if (!fuori) sh *= .92;
+  float nl = dot(N, uSole), nv = max(dot(N, V), 0.); float sh = mix(ombra(z == 5 || z == 6 ? vP + V * .006 : vP, fuori ? normalize(vN) : -normalize(vN), 1.), 1., vD.z); if (!fuori) sh *= .92;
   float dif = max(nl, 0.); dif = mix(dif, dif * .82 + .18 * smoothstep(-.25, .6, nl), felpa);
   vec3 c = alb * (uChiave * dif * sh + cielo(N) * ao);
   if (z == 6) { vec3 R = reflect(-V, N); c = alb * (cielo(R) * .9 * ao + uChiave * pow(max(dot(R, uSole), 0.), 24.) * 2.4 * sh + .06); }
@@ -296,7 +302,7 @@ void main() {
   colore = vec4(stampa(c), 1.);
 }`;
 export function matCapo(comuni, propri, n, ombra) {
-  return materiale(comuni, propri, CAPO_VERT, ombra ? OMBRA_CAPO : CAPO_FRAG, { side: THREE.DoubleSide }, { NPEZZI: n });
+  return materiale(comuni, propri, CAPO_VERT, ombra ? OMBRA_CAPO : CAPO_FRAG, { side: THREE.DoubleSide }, { NPEZZI: n, ...(ombra ? { OMBRA: 1 } : {}) });
 }
 
 // ================================================================ scarpe
@@ -308,13 +314,13 @@ void main() {
   vec4 w = modelMatrix * vec4(p, 1.); w.xyz += uEntra.xyz; vP = w.xyz; vN = mat3(modelMatrix) * n; gl_Position = projectionMatrix * viewMatrix * w;
 }`;
 const SCARPA_FRAG = /* glsl */ `${COMUNE}${LUCE}${RILIEVO}
-in vec3 vP, vN, vO; in float vAo, vCop; uniform vec3 uCuoio, uSuola; out vec4 colore;
+in vec3 vP, vN, vO; in float vAo, vCop; uniform vec3 uCuoioA, uCuoioB; out vec4 colore;
 void main() {
   if (vCop > .82) discard; // sotto il pantalone
   float w_ = accendi();
   vec3 N = normalize(vN), V = normalize(uCamera - vP); float gomma = smoothstep(.0050, .0038, vO.y); Base b = base(vP, N); float mm = length(fwidth(vO)) * 1000.;
   float g = nuvole(vO.xz * 420. + vO.y * 300.); N = normalize(N - pend(b, g) * .00016 * smoothstep(1.2, .3, mm) * (1. - gomma));
-  vec3 alb = mix(uCuoio, uSuola, gomma); float sh = ombra(vP, N, 1.), nl = max(dot(N, uSole), 0.); vec3 c = alb * (uChiave * nl * sh + cielo(N) * vAo);
+  vec3 alb = mix(uCuoioA, uCuoioB, w_) * mix(1., .55, gomma); float sh = ombra(vP, N, 1.), nl = max(dot(N, uSole), 0.); vec3 c = alb * (uChiave * nl * sh + cielo(N) * vAo);
   c += uChiave * sh * (lucido(N, V, uSole, .34, .045) * (1. - gomma) + lucido(N, V, uSole, .7, .03) * gomma);
   vec3 R = reflect(-V, N); float f = .045 + .955 * pow(1. - max(dot(N, V), 0.), 5.); float cinta = smoothstep(.15, .55, R.y) * smoothstep(1., .75, R.y) * (.55 + .45 * smoothstep(-.2, .5, -R.x)); c += cielo(R) * cinta * f * vAo * 1.5 * (1. - gomma);
   colore = vec4(stampa(c), 1.);
