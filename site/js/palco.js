@@ -282,8 +282,14 @@ export class Palco {
   zonaPezzi(z) { if (z === this.zona) return; this.zona = z; for (const c of Object.values(this.capi)) c.disponi(z); }
 
   // -------------------------------------------------------------- fotogramma
+  // una macchina lenta fa più passi per fotogramma: qualche scatto in più, ma la stessa velocità
   passo(dt) {
-    dt = Math.min(dt, 0.05); this.t += dt; const u = this.u; u.uTempo.value = this.t;
+    dt = Math.min(dt, 0.2); const n = Math.max(1, Math.ceil(dt / 0.05 - 1e-6)); for (let i = 0; i < n; i++) this.#avanza(dt / n);
+    this.#stati(); this.#ombreggia(); this.renderer.render(this.scena, this.camera);
+  }
+
+  #avanza(dt) {
+    this.t += dt; const u = this.u; u.uTempo.value = this.t;
     // giro: inerzia e coda del tessuto
     const g = this.giro; const kg = 11; const cg = 2 * Math.sqrt(kg) * 1.0; const n = Math.ceil(dt / 0.012);
     for (let i = 0; i < n; i++) { const h = dt / n; g.v += (kg * (g.a - g.x) - cg * g.v) * h; g.v = blocca(g.v, -5.4, 5.4); g.x += g.v * h; }
@@ -292,7 +298,6 @@ export class Palco {
     // respiro e peso
     const r = this.fermo ? 0 : 1; u.uRespiro.value.set((Math.sin(this.t * 1.55) * 0.5 + 0.5) * 0.0042 * r, Math.sin(this.t * 0.43) * 0.0052 * r, Math.sin(this.t * 0.31 + 1) * 0.0034 * r);
     this.#sguardo(dt, imbardata); this.#battito(dt); this.#cambi(dt); this.#onda(dt); this.metro?.passo(dt); this.#aggiornaReticolo(dt); this.#inquadra(dt);
-    this.#stati(); this.#ombreggia(); this.renderer.render(this.scena, this.camera);
   }
 
   #sguardo(dt, imbardata) {

@@ -126,29 +126,29 @@ async function avvia() {
   if (pagina.classList.contains('senza-3d')) return; // niente WebGL2: resta la pagina con le immagini
   const carico = $('#carico'); let presi = 0; const avanza = (n) => { presi += n; const q = Math.min(0.99, presi / PESO); carico.style.setProperty('--quanto', q); carico.textContent = `Carico la figura, ${Math.round(q * 100)}%`; };
   carico.hidden = false; avanza(0);
-  const [{ Palco }, { Regia }] = await Promise.all([import('./palco.js'), import('./regia.js')]);
+  const [{ Palco }, { Regia }, { Nitidezza }] = await Promise.all([import('./palco.js'), import('./regia.js'), import('./nitidezza.js')]);
   const tela = $('#tela'); const tocco = window.matchMedia('(pointer: coarse)').matches; const p = new Palco(tela, { leggero: tocco, fermo });
   p.look.sopra = stato.sopra; p.look.sotto = stato.sotto;
   await Promise.all([p.carica(avanza), ...[stato.sopra, stato.sotto].map((k) => p.prendi(k, avanza))]);
   palco = p; regia = new Regia(p, { fermo }); if (stato.tono !== 'bianco') p.mondo(stato.tono, { subito: true }); p.misura(scarti(), true);
 
   // risoluzione: parte dal massimo utile e scende se la macchina fatica
-  const massimo = Math.min(window.devicePixelRatio || 1, tocco ? 1.75 : 2); const fisso = +pagina.dataset.prova || 0; let dpr = fisso || massimo, tetto = massimo, media = 16, conta = 0;
-  const adatta = () => { p.misuraTela(tela.clientWidth, tela.clientHeight, dpr); };
-  const regola = (ms) => { media += (Math.min(ms, 80) - media) * 0.08; if (fisso || ++conta < 50) return; conta = 0; if (media > 25 && dpr > 0.8) { tetto = dpr * 0.96; dpr = Math.max(0.8, dpr * 0.82); adatta(); } else if (media < 17.5 && dpr < Math.min(massimo, tetto) - 0.05) { dpr = Math.min(massimo, tetto, dpr * 1.12); adatta(); } };
+  const massimo = () => Math.min(window.devicePixelRatio || 1, tocco ? 1.75 : 2, Math.sqrt(8.3e6 / (tela.clientWidth * tela.clientHeight || 1))); // mai più pixel di uno schermo 4K
+  const fisso = +pagina.dataset.prova || 0; let nitido = new Nitidezza(massimo());
+  const adatta = () => { if (nitido.massimo !== massimo()) nitido = new Nitidezza(massimo()); p.misuraTela(tela.clientWidth, tela.clientHeight, fisso || nitido.dpr); };
   let larga = 0, alta = 0; const ridisegna = () => { const w = tela.clientWidth, h = tela.clientHeight; if (w !== larga || h !== alta) { larga = w; alta = h; adatta(); } regia.misura(); };
   regia.cambia = (id) => {
     corpo.dataset.capitolo = id; corpo.toggleAttribute('data-presa', id === 'look' || id === 'su-misura'); for (const a of document.querySelectorAll('.indice a')) if (a.hash === `#${id}`) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
   };
-  if (fisso) window.prova = { p, regia }; // solo per strumenti/verifica.mjs, che scrive data-prova sulla pagina
+  if (pagina.dataset.prova) window.prova = { p, regia }; // solo per strumenti/verifica.mjs, che scrive data-prova sulla pagina
   corpo.classList.add('con-3d'); ridisegna(); new ResizeObserver(ridisegna).observe(tela); new ResizeObserver(ridisegna).observe($('main')); document.fonts?.ready.then(ridisegna);
   if (daIndirizzo && window.scrollY < 10) window.scrollTo({ top: regia.capo('look') + 2, behavior: 'instant' });
 
-  mostraConti(); interazioni(p, tela); const etichette = creaEtichette(p), quota = creaQuota(p); const piede = $('.piede'), testata = $('.testata'), scheda = $('.scheda'); let prima = performance.now(), pari = 0, viva = performance.now(); for (const e of ['pointermove', 'pointerdown', 'keydown', 'scroll', 'wheel']) window.addEventListener(e, () => { viva = performance.now(); }, { passive: true });
+  mostraConti(); interazioni(p, tela); const etichette = creaEtichette(p), quota = creaQuota(p); const piede = $('.piede'), testata = $('.testata'), scheda = $('.scheda'); let prima = performance.now(), viva = prima; for (const e of ['pointermove', 'pointerdown', 'keydown', 'scroll', 'wheel']) window.addEventListener(e, () => { viva = performance.now(); }, { passive: true });
   const giro = (ora) => {
     requestAnimationFrame(giro); const alto = piede.getBoundingClientRect().top; testata.toggleAttribute('data-via', regia.capitolo === 'prenota' && scheda.getBoundingClientRect().top < testata.offsetHeight); if (alto <= 0) { prima = ora; return; }
-    if (ora - viva > 6000 && !p.onda && (pari ^= 1)) return; // a riposo basta metà dei fotogrammi
-    const ms = ora - prima; prima = ora; if (!pari) regola(ms); regia.passo(Math.min(ms, 50) / 1000); p.metro.mostra(regia.misurando ? stato.quale : null); p.passo(ms / 1000); vira(); contaMetri(p); etichette(); quota();
+    const riposo = ora - viva > 6000 && !p.onda; if (riposo && ora - prima < 25) return; // a riposo bastano 30 fotogrammi al secondo, e il ritmo non si misura
+    const ms = ora - prima; prima = ora; if (!riposo && nitido.conta(ms)) adatta(); regia.passo(Math.min(ms, 200) / 1000); p.metro.mostra(regia.misurando ? stato.quale : null); p.passo(ms / 1000); vira(); contaMetri(p); etichette(); quota();
   };
   regia.passo(0.016); p.passo(0.016); requestAnimationFrame((t) => { prima = t; giro(t); corpo.classList.add('pronto'); carico.hidden = true; });
   // gli altri capi arrivano dopo, uno alla volta

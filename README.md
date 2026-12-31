@@ -49,6 +49,7 @@ node strumenti/verifica.mjs
 - `js/capo.js` un capo: pannelli sulla parete, taglio, volo, filo rosso
 - `js/metro.js` il metro da sarto che legge le misure sul capo
 - `js/lettere.js` il simbolo 011 in rilievo, `js/materiali.js` e `js/glsl.js` i materiali
+- `js/nitidezza.js` sceglie quanti pixel disegnare, perché resti fluido anche dove la scheda grafica è debole
 - `js/dati.js` legge i modelli di `site/modelli/`
 
 Un look ha il suo link: `#look-f014-lino-nero`, con le misure in coda se sono state toccate (`-m186-99-77-94-44-58-82`: altezza, torace, vita, fianchi, spalle, manica, gamba).
